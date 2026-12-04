@@ -1,0 +1,63 @@
+{
+ "nudt": {
+  "c": 0.45454545454545453,
+  "first_guess": {
+   "A0": 13.76,
+   "L": 3.7094473981982814,
+   "B0": 13.312474438302383,
+   "v0": 1.0,
+   "v0_p95": 1.4142135623730951,
+   "source": "tuning-subset GT: A0 = 0.43 x median mask area; B0 = 26 x median target peak (adapted grey) / 20; v0 from GT centroid steps"
+  },
+  "max_saturated_frac": 1.4157925220413154e-05,
+  "n_adapted": 40
+ },
+ "isbi": {
+  "c": 1.3897780407108757,
+  "peak_sigma_median": 14.390787171863744,
+  "peak_sigma_p99": 20.276049996250787,
+  "first_guess": {
+   "A0": 11.0,
+   "L": 3.3166247903554,
+   "B0": 26.0,
+   "v0": 2.8191319586000065,
+   "v0_p95": 6.3568225532927105,
+   "source": "Zenodo SNR-7 training GT: A0 = median half-max area; B0 = 26 x median peak (adapted grey) / 20; v0 from GT steps"
+  },
+  "independence_coincident_point_fraction": {
+   "VESICLE snr1": 0.0,
+   "VESICLE snr2": 0.0,
+   "VESICLE snr4": 0.0,
+   "VESICLE snr7": 0.0,
+   "VESICLE image corr (snr7, same t)": -0.0008714950517727891,
+   "RECEPTOR snr1": 0.00013444474321054048,
+   "RECEPTOR snr2": 0.0,
+   "RECEPTOR snr4": 0.0,
+   "RECEPTOR snr7": 0.0,
+   "RECEPTOR image corr (snr7, same t)": -0.0002995668456001601,
+   "MICROTUBULE snr1": 0.0,
+   "MICROTUBULE snr2": 0.0,
+   "MICROTUBULE snr4": 0.0,
+   "MICROTUBULE snr7": 0.0,
+   "MICROTUBULE image corr (snr7, same t)": 0.0004317197354488969
+  },
+  "max_saturated_frac": 0.0,
+  "sigma_per_sequence": {
+   "ves7tr": 3.961,
+   "rec7tr": 3.962,
+   "mic7tr": 4.044,
+   "ves1": 4.18,
+   "ves2": 4.3,
+   "ves4": 4.325,
+   "ves7": 3.441,
+   "rec1": 4.017,
+   "rec2": 3.671,
+   "rec4": 3.905,
+   "rec7": 3.187,
+   "mic1": 4.069,
+   "mic2": 3.844,
+   "mic4": 3.558,
+   "mic7": 3.638
+  }
+ }
+}

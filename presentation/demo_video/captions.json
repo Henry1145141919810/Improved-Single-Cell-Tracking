@@ -1,0 +1,421 @@
+{
+ "labels": {
+  "badge": "Demo video",
+  "corner_right": "CIS 5810 Final Project · Group 28",
+  "example_window": "Example window (hand-picked)",
+  "nudt_code_v5": "run with the V5 code",
+  "nudt_code_v7": "run with the V7 code",
+  "not_reported": "–"
+ },
+ "sections": {
+  "1": "The problem",
+  "2": "Why simple trackers fail",
+  "3": "How V7 works",
+  "4": "The full result",
+  "5": "Results",
+  "6": "Takeaways"
+ },
+ "segments": [
+  {
+   "type": "title",
+   "duration": 4.5,
+   "background": "assets/video/hero_bleed_v7.mp4",
+   "background_fps": 12,
+   "kicker": "Demo video",
+   "title": "Tracking dense, dim Paramecium cells",
+   "subtitle": "About {cells} fast, low-contrast cells in a narrow microfluidic channel",
+   "credit": "CIS 5810 Final Project · Group 28 · Henry Huang, Arthur Lu",
+   "footer": "Penn · Fall 2026 · Silent video: on-screen captions explain each part"
+  },
+  {
+   "type": "section",
+   "section": 1,
+   "duration": 2.0,
+   "subtitle": "{frames} frames at {fps} fps of a narrow microfluidic channel"
+  },
+  {
+   "type": "clip",
+   "section": 1,
+   "source": "assets/video/problem_reveal.mp4",
+   "fps": 10,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "As stored, the frame looks black: a cell is only ~9 gray levels of 255.",
+     "dur": 5.0
+    },
+    {
+     "text": "Contrast-enhanced, the cells appear: dim, fast, touching, crossing.",
+     "dur": 5.4
+    }
+   ]
+  },
+  {
+   "type": "overview",
+   "section": 1,
+   "frames": [
+    1600,
+    1723
+   ],
+   "fps": 15,
+   "tag": "Example window · real speed · contrast-enhanced",
+   "captions": [
+    {
+     "text": "The whole channel ({strip_w} × {strip_h} px), in two halves: about {cells} cells at once.",
+     "dur": 4.25
+    },
+    {
+     "text": "Goal: one track per cell, as long as possible, with no identity switches.",
+     "dur": 4.0
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "section": 2,
+   "duration": 2.0,
+   "subtitle": "Linking detections frame to frame breaks tracks within seconds"
+  },
+  {
+   "type": "clip",
+   "section": 2,
+   "source": "assets/video/baseline_vs_ours_v7.mp4",
+   "fps": 10,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**Example window.** Left: detections linked frame to frame. Right: V7.",
+     "dur": 4.25
+    },
+    {
+     "text": "Each new number is a new identity: 57 IDs on the left, 16 for V7.",
+     "dur": 4.0
+    },
+    {
+     "text": "Whole video, mean track: Fiji/TrackMate {fiji_mean_span} frames ({fiji_secs} s), our V1 {v1_mean_span} ({v1_secs} s).",
+     "dur": 5.0
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "section": 3,
+   "duration": 2.0,
+   "subtitle": "An online tracker, then offline repair over the whole video"
+  },
+  {
+   "type": "pipeline",
+   "section": 3,
+   "title": "V7: an online tracker plus offline repair",
+   "online_label": "Online pass · frame by frame",
+   "offline_label": "Offline pass · whole video in view",
+   "legend": "Numbered steps: example clips shown next",
+   "online": [
+    {
+     "title": "Detect cells",
+     "sub": "strict thresholds for new tracks",
+     "clip": 1
+    },
+    {
+     "title": "Split touching cells",
+     "sub": "one blob → one point per cell",
+     "clip": 1
+    },
+    {
+     "title": "Mutual matching + local search",
+     "sub": "both must agree; look where the cell should be",
+     "clip": 2
+    },
+    {
+     "title": "Crossing handling",
+     "sub": "wait on the pre-contact velocity",
+     "clip": null
+    }
+   ],
+   "offline": [
+    {
+     "title": "HMM ghost cleaning",
+     "sub": "cut track tails that run on noise",
+     "clip": null
+    },
+    {
+     "title": "Reverse tracking",
+     "sub": "recover missed track starts",
+     "clip": 3
+    },
+    {
+     "title": "Layer 1: soft stitching",
+     "sub": "join track pieces across gaps",
+     "clip": 4
+    },
+    {
+     "title": "Layer 2: dim-cell bridging",
+     "sub": "walk dark gaps from both ends",
+     "clip": 5
+    }
+   ],
+   "captions": [
+    {
+     "text": "**Online**, frame by frame: rather break a track than jump to another cell.",
+     "dur": 4.0
+    },
+    {
+     "text": "**Offline**, whole video: remove ghost tracks, then repair the breaks.",
+     "dur": 3.5
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "section": 3,
+   "step": "1 · Detect + split touching cells",
+   "source": "assets/video/detect_split_v7.mp4",
+   "fps": 10,
+   "repeat": 2,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**1 · Detect + split:** two touching cells merge into one blob (pink outline).",
+     "dur": 3.7
+    },
+    {
+     "text": "The blob is split, so each cell keeps its own point and ID (#40, #312).",
+     "dur": 3.7
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "section": 3,
+   "step": "2 · Mutual matching + local search",
+   "source": "assets/video/association_v7.mp4",
+   "fps": 10,
+   "repeat": 2,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**2 · Mutual matching:** track and detection must pick each other, or wait.",
+     "dur": 4.3
+    },
+    {
+     "text": "**Local search:** a lower threshold in a small box keeps this fading cell.",
+     "dur": 4.3
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "section": 3,
+   "step": "3 · Reverse tracking",
+   "source": "assets/video/reverse_track_v7.mp4",
+   "fps": 10,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**3 · Reverse tracking:** this track began late, at the white dot.",
+     "dur": 3.8
+    },
+    {
+     "text": "Followed backward in time, its missed start is recovered (green).",
+     "dur": 4.0
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "section": 3,
+   "step": "4 · Layer 1: soft stitching",
+   "source": "assets/video/stitch_v7.mp4",
+   "fps": 10,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**4 · Soft stitching:** fragment A vanishes; 10 frames later B appears ahead.",
+     "dur": 3.7
+    },
+    {
+     "text": "One global matching joins track ends to starts, using each cell's speed.",
+     "dur": 3.7
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "section": 3,
+   "step": "5 · Layer 2: dim-cell bridging",
+   "source": "assets/video/dim_bridge_v7.mp4",
+   "fps": 10,
+   "tag": "Example window (hand-picked)",
+   "captions": [
+    {
+     "text": "**5 · Dim-cell bridging:** the cell is too faint to detect for 22 frames.",
+     "dur": 4.0
+    },
+    {
+     "text": "A dim-cell model walks the gap from both ends; both must agree.",
+     "dur": 4.0
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "enabled": true,
+   "section": 3,
+   "step": "5 · Layer 2: raw-pixel check",
+   "source": "assets/video/lead_R03_dimbridge.mp4",
+   "fps": 8,
+   "gamma": 0.7,
+   "tag": "Example window · verification video",
+   "captions": [
+    {
+     "text": "**Raw-pixel check** in a verification video (brightened): the yellow dim bridge links track 53 to track 981 across 16 frames.",
+     "dur": 5.9
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "section": 4,
+   "duration": 2.0,
+   "subtitle": "All {frames} frames, no cuts: V7 tracks at 2× speed"
+  },
+  {
+   "type": "clip",
+   "section": 4,
+   "source": "assets/video/demo_full_v7.mp4",
+   "fps": 30,
+   "margin": 0,
+   "tag": "Whole video · all {frames} frames · 2× speed",
+   "captions": [
+    {
+     "text": "The whole video at 2× speed with V7 tracks. Nothing here is hand-picked.",
+     "dur": 5.75
+    },
+    {
+     "text": "Top strip: left half of the channel. Bottom strip: right half.",
+     "dur": 5.75
+    },
+    {
+     "text": "Ring = tracked cell. Colour and number = track ID; tail = last second.",
+     "dur": 5.75
+    },
+    {
+     "text": "Dashed ring = dim-cell bridge: too faint to detect, filled in by layer 2.",
+     "dur": 5.75
+    },
+    {
+     "text": "Bottom: active tracks in this frame, then frame number and time.",
+     "dur": 5.75
+    },
+    {
+     "text": "Watch crossings: each cell should keep its own colour and number.",
+     "dur": 5.75
+    },
+    {
+     "text": "A number that vanishes, with a new one starting nearby, is a broken track.",
+     "dur": 5.75
+    },
+    {
+     "text": "Cells hugging the walls fade and are the hardest to keep.",
+     "dur": 5.75
+    },
+    {
+     "text": "Whole video: V7's mean track spans {v7_mean_span} of {frames} frames.",
+     "dur": 5.75
+    },
+    {
+     "text": "{v7_ge90} tracks cover at least 90% of the video; {v7_ge60} cover at least 60%.",
+     "dur": 5.75
+    },
+    {
+     "text": "Identity is not perfect: V7 still joins some different cells.",
+     "dur": 5.75
+    },
+    {
+     "text": "End of the full video. Next: whole-video numbers.",
+     "dur": 5.75
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "section": 5,
+   "duration": 2.0,
+   "subtitle": "Whole-video numbers: track length, identity, a new modality"
+  },
+  {
+   "type": "results_length",
+   "section": 5,
+   "title": "Whole video: how long does a track last?",
+   "subtitle": "All {frames} frames. Span = frames from a track's first point to its last.",
+   "col_tracker": "Tracker",
+   "col_span": "Mean track span (frames)",
+   "col_ge60": "Tracks covering\n≥ 60% of video",
+   "col_ge90": "Tracks covering\n≥ 90% of video",
+   "footnote": "– = not reported. YOLO26s + ByteTrack: YOLO fine-tuned on our own detections, linked by ByteTrack.",
+   "captions": [
+    {
+     "text": "**V7 tracks longest:** mean span {v7_mean_span} frames (~{v7_secs_int} s); {v7_ge60} tracks cover ≥ 60%.",
+     "dur": 4.75
+    },
+    {
+     "text": "Fiji/TrackMate: {fiji_mean_span} frames. YOLO26s + ByteTrack: {yolo_mean_span}.",
+     "dur": 4.25
+    }
+   ]
+  },
+  {
+   "type": "results_identity",
+   "section": 5,
+   "title": "Identity: are the joins right?",
+   "subtitle": "{id_claims} junctions between track pieces, judged by a person: same cell, or different cells?",
+   "col_version": "Version",
+   "col_same": "Same cell\nkept together",
+   "col_diff": "Different cells\nkept apart",
+   "col_unscored": "Not scorable\n(no track there)",
+   "footnote": "Labelled by one team member, blind to the version; claims sampled at V4/V5-era joins. V6's wall-direction check was built from errors these labels exposed, so its score is in-sample.",
+   "captions": [
+    {
+     "text": "**V6 is right most often:** it keeps {id_v6_diff_apart} of {id_v6_diff_scored} different-cell pairs apart; V7 breaks more same-cell junctions.",
+     "dur": 5.0
+    },
+    {
+     "text": "No version is free of wrong joins: identity is now the open problem.",
+     "dur": 5.0
+    }
+   ]
+  },
+  {
+   "type": "results_nudt",
+   "section": 5,
+   "title": "New modality: faint infrared targets",
+   "subtitle": "{nudt_benchmark} benchmark: {nudt_methods} published methods plus ours",
+   "tile_snr": "Hardest subset · SNR ≤ 3",
+   "tile_all": "All 20 test sequences",
+   "rank_text": "{nudt_rank} of {nudt_rank_of} by Pd",
+   "legend": "Pd: share of targets found, % (higher is better).   Fa: false-alarm pixels per 10⁵ pixels (lower is better).",
+   "captions": [
+    {
+     "text": "The same frozen tracker on a new modality: faint infrared targets.",
+     "dur": 4.0
+    },
+    {
+     "text": "Hardest subset: {nudt_rank} of {nudt_rank_of} by Pd. False alarms in clutter are its weak spot.",
+     "dur": 5.5
+    }
+   ]
+  },
+  {
+   "type": "closing",
+   "section": 6,
+   "duration": 10.0,
+   "title": "Takeaways",
+   "bullets": [
+    "**Long tracks, no labelled training data:** mean span {v7_mean_span} frames for V7 vs {fiji_mean_span} for Fiji/TrackMate.",
+    "**Identity, not length, is the open problem:** V6 is right most often; V7 breaks more same-cell junctions.",
+    "**Carries over to infrared:** {nudt_rank} of {nudt_rank_of} on the hardest NUDT-MIRSDT subset ({nudt_code})."
+   ],
+   "credit": "CIS 5810 Final Project · Group 28 · Henry Huang, Arthur Lu"
+  }
+ ]
+}

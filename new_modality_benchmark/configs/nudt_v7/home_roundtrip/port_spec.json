@@ -1,0 +1,73 @@
+{
+ "base": "r5_final_strong",
+ "ghost": true,
+ "cfg": {
+  "min_seed_area": 20,
+  "split_area": 95.0,
+  "rs_piece_min_area": 10,
+  "bk_unused_min_area": 8.0,
+  "bk_dup_area": 120.0,
+  "max_step_dist": 35.0,
+  "seed_iso_px": 12.0,
+  "newseed_radius": 30.0,
+  "search_base_radius": 20.0,
+  "dual_contact_px": 30.0,
+  "merge_r_cap": 30.0
+ },
+ "ghost_cfg": {
+  "area_max": 60.0,
+  "mr_small_area": 15.0,
+  "dark_level": 8.0,
+  "near_level": 10.0,
+  "mr_dim_bright": 12.0
+ },
+ "stitch_cfg": {
+  "base_radius": 20.0,
+  "max_radius": 30.0,
+  "max_radius_wall": 60.0,
+  "flex_max_step_px": 24.0,
+  "flex_same_worm_px": 8.0
+ },
+ "rev_cfg": {
+  "start_px": 5.0,
+  "claim_px": 5.0,
+  "jump_px": 20.0,
+  "fade_floor": 6.0
+ },
+ "spec": {
+  "out_min_real": 5
+ },
+ "frozen_scale": {
+  "L": 6.244997998398398,
+  "v0": 6.486624190116193
+ },
+ "provenance": {
+  "scales": {
+   "A0": 38.0,
+   "L": 6.164414002968976,
+   "B0": 26.0,
+   "v0": 6.484758532867163,
+   "v0_p95": 14.371449570406561
+  },
+  "k": 1.0,
+  "r_A": 1.0,
+  "r_D": 1.0,
+  "r_I": 1.0,
+  "v7": {
+   "base": "r5_final_strong",
+   "overrides": {
+    "offline_dim_cfg": {
+     "track_residual": false
+    }
+   },
+   "env": {
+    "RECORD_SHAPE": "1",
+    "PATCH_SCALE_FREE": "1",
+    "SCENE_SCALE_JSON": "scene_scale_v7.json (L = frozen_scale.L)"
+   }
+  }
+ },
+ "offline_dim_cfg": {
+  "track_residual": false
+ }
+}

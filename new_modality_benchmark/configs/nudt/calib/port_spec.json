@@ -1,0 +1,57 @@
+{
+ "base": "t2_final",
+ "ghost": true,
+ "cfg": {
+  "min_seed_area": 7,
+  "split_area": 34.4,
+  "rs_piece_min_area": 4,
+  "bk_unused_min_area": 2.8968421052631577,
+  "bk_dup_area": 43.45263157894736,
+  "max_step_dist": 21.06131399909372,
+  "seed_iso_px": 7.221021942546418,
+  "newseed_radius": 18.052554856366047,
+  "search_base_radius": 12.035036570910698,
+  "dual_contact_px": 18.052554856366047,
+  "merge_r_cap": 18.052554856366047
+ },
+ "ghost_cfg": {
+  "area_max": 21.72631578947368,
+  "mr_small_area": 5.43157894736842,
+  "dark_level": 4.0961,
+  "near_level": 5.1202,
+  "mr_dim_bright": 6.1442
+ },
+ "stitch_cfg": {
+  "base_radius": 12.035036570910698,
+  "max_radius": 18.052554856366047,
+  "max_radius_wall": 36.105109712732094,
+  "flex_max_step_px": 14.442043885092836,
+  "flex_same_worm_px": 4.814014628364279
+ },
+ "rev_cfg": {
+  "start_px": 3.0087591427276745,
+  "claim_px": 3.0087591427276745,
+  "jump_px": 12.035036570910698,
+  "fade_floor": 3.0721
+ },
+ "spec": {
+  "out_min_real": 5
+ },
+ "frozen_scale": {
+  "L": 3.7094473981982814,
+  "v0": 1.0
+ },
+ "provenance": {
+  "scales": {
+   "A0": 13.76,
+   "L": 3.7094473981982814,
+   "B0": 13.312474438302383,
+   "v0": 1.0,
+   "v0_p95": 1.4142135623730951
+  },
+  "k": 1.0,
+  "r_A": 0.3621052631578947,
+  "r_D": 0.6017518285455349,
+  "r_I": 0.5120182476270148
+ }
+}

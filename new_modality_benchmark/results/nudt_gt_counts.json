@@ -1,0 +1,151 @@
+{
+ "per_sequence": {
+  "47": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 79,
+   "pixels": 8192000
+  },
+  "56": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 41,
+   "pixels": 5150600
+  },
+  "59": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 67,
+   "pixels": 6270000
+  },
+  "76": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 56,
+   "pixels": 3751300
+  },
+  "92": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 7056000
+  },
+  "101": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 90,
+   "pixels": 6604900
+  },
+  "105": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 53,
+   "pixels": 6256500
+  },
+  "119": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 43,
+   "pixels": 9323400
+  },
+  "85": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 6000000
+  },
+  "86": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 8169300
+  },
+  "87": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 7381400
+  },
+  "88": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 7073500
+  },
+  "89": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 4510000
+  },
+  "90": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 6060000
+  },
+  "91": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 8389800
+  },
+  "93": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 6407000
+  },
+  "94": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 7287000
+  },
+  "95": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 5236000
+  },
+  "96": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 5510400
+  },
+  "97": {
+   "false_px": 0,
+   "true": 0,
+   "targets": 100,
+   "pixels": 7680000
+  }
+ },
+ "all": {
+  "Pd_x1e2": 0.0,
+  "Fa_x1e5": 0.0,
+  "true": 0,
+  "targets": 1729,
+  "false_px": 0,
+  "pixels": 132309100,
+  "n_seq": 20
+ },
+ "snr_le3": {
+  "Pd_x1e2": 0.0,
+  "Fa_x1e5": 0.0,
+  "true": 0,
+  "targets": 529,
+  "false_px": 0,
+  "pixels": 52604700,
+  "n_seq": 8
+ },
+ "snr_gt3": {
+  "Pd_x1e2": 0.0,
+  "Fa_x1e5": 0.0,
+  "true": 0,
+  "targets": 1200,
+  "false_px": 0,
+  "pixels": 79704400,
+  "n_seq": 12
+ }
+}

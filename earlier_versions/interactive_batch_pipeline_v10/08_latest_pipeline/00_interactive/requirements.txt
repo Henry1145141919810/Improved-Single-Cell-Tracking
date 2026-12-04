@@ -1,0 +1,10 @@
+numpy
+pandas
+scipy
+opencv-python
+Pillow
+ipywidgets
+IPython
+ipykernel
+jupyterlab
+notebook

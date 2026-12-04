@@ -1,0 +1,9 @@
+frozen src digest d89bc759a449b0583504f482f57b210043150344274275d85a3f806a07bf7e1e
+
+The value above is the sha256 over src/*.py + run_experiments.py of code/ (as computed by src_digest() in
+run_experiments.py), taken on the Windows working copy (CRLF and mixed line endings) before the V5 test run.
+
+After the test runs, comments and docstrings in code/ and code_v7/ were edited; the syntax tree of every file is
+unchanged, so the code that ran is the same. Digests of the files as stored in git (LF line endings), after that edit:
+code/     99f575fec650619a59d32feae9b1a50749fe99f38b8c2efa471525dbe661d9cb
+code_v7/  72475f80224961f0c4caf629a452d7346c81b38a630748ea3ba75ef4e42b78dc

@@ -1,0 +1,73 @@
+{
+ "base": "r5_final_strong",
+ "ghost": true,
+ "cfg": {
+  "min_seed_area": 9,
+  "split_area": 45.0,
+  "rs_piece_min_area": 5,
+  "bk_unused_min_area": 3.789473684210526,
+  "bk_dup_area": 56.84210526315789,
+  "max_step_dist": 24.088652056408986,
+  "seed_iso_px": 8.258966419340224,
+  "newseed_radius": 20.647416048350557,
+  "search_base_radius": 13.764944032233705,
+  "dual_contact_px": 20.647416048350557,
+  "merge_r_cap": 20.647416048350557
+ },
+ "ghost_cfg": {
+  "area_max": 28.421052631578945,
+  "mr_small_area": 7.105263157894736,
+  "dark_level": 4.1538,
+  "near_level": 5.1923,
+  "mr_dim_bright": 6.2308
+ },
+ "stitch_cfg": {
+  "base_radius": 13.764944032233705,
+  "max_radius": 20.647416048350557,
+  "max_radius_wall": 41.294832096701114,
+  "flex_max_step_px": 16.517932838680448,
+  "flex_same_worm_px": 5.505977612893482
+ },
+ "rev_cfg": {
+  "start_px": 3.4412360080584263,
+  "claim_px": 3.4412360080584263,
+  "jump_px": 13.764944032233705,
+  "fade_floor": 3.1154
+ },
+ "spec": {
+  "out_min_real": 5
+ },
+ "frozen_scale": {
+  "L": 4.242640687119285,
+  "v0": 1.0708864736778647
+ },
+ "provenance": {
+  "scales": {
+   "A0": 18.0,
+   "L": 4.242640687119285,
+   "B0": 18.0,
+   "v0": 1.0708864736778647,
+   "v0_p95": 2.175266801975117
+  },
+  "k": 0.75,
+  "r_A": 0.47368421052631576,
+  "r_D": 0.6882472016116853,
+  "r_I": 0.5192307692307693,
+  "v7": {
+   "base": "r5_final_strong",
+   "overrides": {
+    "offline_dim_cfg": {
+     "track_residual": false
+    }
+   },
+   "env": {
+    "RECORD_SHAPE": "1",
+    "PATCH_SCALE_FREE": "1",
+    "SCENE_SCALE_JSON": "scene_scale_v7.json (L = frozen_scale.L)"
+   }
+  }
+ },
+ "offline_dim_cfg": {
+  "track_residual": false
+ }
+}

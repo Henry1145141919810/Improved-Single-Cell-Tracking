@@ -1,0 +1,2 @@
+{"label": "G3", "run": "G_k1.0_gh1", "k": 1.0, "ghost": true, "g4_run": "G_k1.0_gh0", "g4_k": 1.0,
+ "rule": "highest Pd with Fa <= 3.0, else the lowest Fa; no run reached Fa <= 3.0, lowest Fa = G3 (34.41)"}

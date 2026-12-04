@@ -1,0 +1,120 @@
+{
+ "video": {
+  "frames": 2067,
+  "fps": 15,
+  "strip_width_px": 5845,
+  "strip_height_px": 647,
+  "cells_approx": 80
+ },
+ "track_length": {
+  "rows": [
+   {
+    "key": "fiji",
+    "name": "Fiji / TrackMate",
+    "note": "baseline: the lab's standard tool",
+    "mean_span": 31.1,
+    "ge60": 0,
+    "ge90": 0
+   },
+   {
+    "key": "v1",
+    "name": "V1",
+    "note": "baseline: our first tracker",
+    "mean_span": 52.1,
+    "ge60": 0,
+    "ge90": 0
+   },
+   {
+    "key": "yolo",
+    "name": "YOLO26s + ByteTrack",
+    "note": "modern ML baseline",
+    "mean_span": 117,
+    "ge60": 3,
+    "ge90": 0
+   },
+   {
+    "key": "v5",
+    "name": "V5",
+    "note": "our iteration",
+    "mean_span": 549,
+    "ge60": 43,
+    "ge90": 19
+   },
+   {
+    "key": "v6",
+    "name": "V6",
+    "note": "our iteration, adds a wall-direction check",
+    "mean_span": 476,
+    "ge60": 31,
+    "ge90": 11
+   },
+   {
+    "key": "v7",
+    "name": "V7",
+    "note": "final tracker",
+    "mean_span": 651,
+    "ge60": 54,
+    "ge90": 28,
+    "highlight": true
+   }
+  ]
+ },
+ "identity": {
+  "claims_total": 72,
+  "rows": [
+   {
+    "key": "v5",
+    "name": "V5",
+    "same_kept": 51,
+    "same_scored": 55,
+    "diff_apart": 3,
+    "diff_scored": 17
+   },
+   {
+    "key": "v6",
+    "name": "V6",
+    "same_kept": 50,
+    "same_scored": 55,
+    "diff_apart": 11,
+    "diff_scored": 17
+   },
+   {
+    "key": "v7",
+    "name": "V7",
+    "same_kept": 32,
+    "same_scored": 43,
+    "diff_apart": 5,
+    "diff_scored": 9,
+    "highlight": true
+   }
+  ]
+ },
+ "nudt": {
+  "benchmark": "NUDT-MIRSDT",
+  "published_methods": 24,
+  "v5": {
+   "snr_le3": {
+    "pd": 45.94,
+    "fa": 117.3
+   },
+   "all20": {
+    "pd": 55.0,
+    "fa": 48.41
+   },
+   "rank_snr_le3_pd": 8,
+   "rank_of": 25
+  },
+  "v7": {
+   "snr_le3": {
+    "pd": 47.45,
+    "fa": 128.72
+   },
+   "all20": {
+    "pd": 60.73,
+    "fa": 53.2
+   },
+   "rank_snr_le3_pd": 8,
+   "rank_of": 25
+  }
+ }
+}
