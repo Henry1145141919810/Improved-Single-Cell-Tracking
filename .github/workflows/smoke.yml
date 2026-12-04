@@ -1,0 +1,94 @@
+name: smoke
+
+on:
+  push:
+    branches: [main]
+    paths: ["paramecium_tracker_v7/**", "new_modality_benchmark/**", "tools/**", "requirements.txt", ".github/workflows/smoke.yml"]
+  pull_request:
+    paths: ["paramecium_tracker_v7/**", "new_modality_benchmark/**", "tools/**", "requirements.txt", ".github/workflows/smoke.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SAMPLE_TAG: v1.0.0
+  SAMPLE_SHA256: 0ef67c400d3530560ad1ea1aa99eb5df9ae3660c1261b00415c709a4d4bc8938
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+
+      - name: Download and verify the sample pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$SAMPLE_TAG" -R "$GITHUB_REPOSITORY" -p sample_150_frames.zip -D "$RUNNER_TEMP"
+          echo "$SAMPLE_SHA256  $RUNNER_TEMP/sample_150_frames.zip" | sha256sum -c -
+          python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall('paramecium_tracker_v7/data')" "$RUNNER_TEMP/sample_150_frames.zip"
+
+      - name: V7 on frames 0-29
+        working-directory: paramecium_tracker_v7
+        env:
+          N_FRAMES: "30"
+          RUNS_DIR: runs_ci
+        run: python win_entry.py v7
+
+      - name: Check the output tables
+        working-directory: paramecium_tracker_v7
+        run: |
+          python - <<'PY'
+          import os
+          import pandas as pd
+
+          run = "runs_ci/v7"
+          pts = pd.read_csv(f"{run}/all_track_points.csv")
+          st = pd.read_csv(f"{run}/track_statistics.csv")
+          row = pd.read_csv("runs_ci/comparison.csv").set_index("variant").loc["v7"]
+          tracks = pts.track_id.nunique()
+          assert len(pts) > 0 and tracks > 0, "empty point table"
+          assert pts.frame.between(0, 29).all(), "frame numbers outside the 30-frame window"
+          assert (pts.point_type == "local_detection").all(), "predicted or interpolated points in the output"
+          assert len(st) == tracks == int(row.tracks), "track counts disagree between the output tables"
+          assert int(row.frames) == 30 and int(row.real_points) == len(pts)
+          reference = {"tracks": 76, "real_points": 2151, "tracks_ge_60pct": 71}
+          got = {k: int(row[k]) for k in reference}
+          if got != reference:
+              print(f"::warning::30-frame summary {got} differs from the Windows reference {reference}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("### V7 on frames 0-29 of the sample pack\n\n| metric | value |\n|---|---:|\n")
+              for k in ("tracks", "real_points", "tracks_ge_60pct", "mean_real_span", "tracking_seconds"):
+                  f.write(f"| {k} | {row[k]:g} |\n")
+          print("OK", got)
+          PY
+
+      - name: Render the tracks
+        run: |
+          python tools/render_tracks.py paramecium_tracker_v7/runs_ci/v7/all_track_points.csv paramecium_tracker_v7/data/frames/chunk_only "$RUNNER_TEMP/smoke/v7_frames0-29.mp4" --gif "$RUNNER_TEMP/smoke/v7_frames0-29.gif" --frames 30 --box 300,0,2200,647 --width 800
+          cp paramecium_tracker_v7/runs_ci/comparison.csv paramecium_tracker_v7/runs_ci/v7/track_statistics.csv "$RUNNER_TEMP/smoke/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v7-smoke-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/smoke/*.gif
+            ${{ runner.temp }}/smoke/*.csv
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: NUDT synthetic sequences through the V5 port runner
+        working-directory: new_modality_benchmark
+        run: python tools/smoke.py

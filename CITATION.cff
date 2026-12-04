@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+type: software
+title: "Tracking Dense, Dim Paramecia in a Microfluidic Channel"
+abstract: >-
+  A classical multi-object tracker for about 80 dim, touching paramecia in a 2,067-frame microscope video of a
+  narrow microfluidic channel, built without labelled training data. Final version V7: online tracking with
+  mutual matching, local search and contact splitting, then offline HMM ghost cleaning, reverse tracking, soft
+  global stitching and self-calibrated dim-cell bridging.
+authors:
+  - given-names: Henry
+    family-names: Huang
+    affiliation: University of Pennsylvania
+  - given-names: Arthur
+    family-names: Lu
+    affiliation: University of Pennsylvania
+version: 1.0.0
+license: MIT
+date-released: 2026-12-04
+repository-code: "https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking"
+keywords:
+  - cell tracking
+  - multi-object tracking
+  - microscopy
+  - paramecium
+  - computer vision
