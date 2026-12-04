@@ -17,6 +17,7 @@
 
 <p align="center">
 <a href="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/actions/workflows/tests.yml"><img src="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+<a href="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/actions/workflows/smoke.yml"><img src="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/actions/workflows/smoke.yml/badge.svg" alt="smoke test"></a>
 <img src="https://img.shields.io/badge/python-3.12-blue" alt="Python 3.12">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
 <img src="https://img.shields.io/badge/training%20labels-none-success" alt="no training labels">

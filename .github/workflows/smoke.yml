@@ -66,8 +66,7 @@ jobs:
           assert int(row.frames) == 30 and int(row.real_points) == len(pts)
           reference = {"tracks": 76, "real_points": 2151, "tracks_ge_60pct": 71}
           got = {k: int(row[k]) for k in reference}
-          if got != reference:
-              print(f"::warning::30-frame summary {got} differs from the Windows reference {reference}")
+          assert got == reference, f"30-frame summary {got} differs from the reference {reference} (same on Windows and Ubuntu)"
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("### V7 on frames 0-29 of the sample pack\n\n| metric | value |\n|---|---:|\n")
               for k in ("tracks", "real_points", "tracks_ge_60pct", "mean_real_span", "tracking_seconds"):
