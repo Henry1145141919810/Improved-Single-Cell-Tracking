@@ -1,0 +1,6 @@
+run,k,ghost_trimming,scales,Pd_x1e-2,Fa_x1e-5,targets_hit,targets,false_px,coverage_2px,wall_seconds,cpu_seconds,note
+calibration,1.0,on,first guess,63.11,35.13,1199,1900,45405,0.558,19.7,104.2,
+G1,0.5,on,measured,62.47,38.21,1187,1900,49389,0.551,21.0,94.5,
+G2,0.75,on,measured,61.11,33.53,1161,1900,43333,0.538,17.3,95.7,
+G3,1.0,on,measured,48.74,5.69,926,1900,7359,0.425,10.3,74.7,frozen
+G4,1.0,off,measured,69.58,28.57,1322,1900,36932,0.619,11.9,72.1,

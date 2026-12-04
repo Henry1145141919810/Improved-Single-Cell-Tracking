@@ -1,0 +1,5 @@
+variant,tracks,ge_90pct_real,ge_80pct_real,ge_60pct_real,mean_real_span,median_real_span,interior_ends,jumps_gt_25px_per_frame,bridges,bridge_pts
+F1_v6d_strict,372,19,24,40,499.5,299.5,290,116,0,0
+F2_v6d_strong,320,22,26,43,587.3,383.0,238,115,0,0
+F1_v6d_strict+dim_v4,350,22,28,43,532.8,315.0,268,116,22,561
+F2_v6d_strong+dim_v4,309,24,29,46,609.7,395.0,227,115,11,381

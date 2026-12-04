@@ -1,0 +1,8 @@
+run,frames,wall_seconds,cpu_seconds,cpu_ms_per_frame
+"calibration (tuning, 20 training seq.)",2000,19.7,104.2,52
+"G1 (tuning, 20 training seq.)",2000,21.0,94.5,47
+"G2 (tuning, 20 training seq.)",2000,17.3,95.7,48
+"G3 (tuning, 20 training seq.)",2000,10.3,74.7,37
+"G4 (tuning, 20 training seq.)",2000,11.9,72.1,36
+"TEST (frozen G3, 20 test seq.)",2000,11.2,88.9,44
+total,12000,91.4,530.1,
