@@ -1,0 +1,17 @@
+{
+  "source_roi_dir": "data/roi",
+  "source_coordinate_offset_xy": [
+    4,
+    1588
+  ],
+  "source_bounds_yx": [
+    1588,
+    2235,
+    4,
+    5849
+  ],
+  "output_shape": [
+    647,
+    5845
+  ]
+}

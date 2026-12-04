@@ -1,0 +1,48 @@
+{
+ "approved": "2026-12-01, plan fixed before any run",
+ "headline": {"arm_d": "T2", "arm_l": "C1"},
+ "intensity": {"lut": "min(255, round(v*255/20))", "gain_div": 20},
+ "arm_d": {
+  "model": "ultralytics 8.4.222, yolo26s.pt (ml_env/weights, sha256 in SHA256SUMS)",
+  "tile_width": 640,
+  "tiles_per_frame": 10,
+  "box_px": 24,
+  "min_box_fraction_inside": 0.5,
+  "gold_exclusion": {"frame_margin": 10, "x_margin": 12, "rule": "drop a training tile when its frame is inside an item's frame span +-10 and its x range overlaps the item's x span +-12 (links: all a and b points, gap included; ghosts: whole stretch)"},
+  "train_frames": [0, 1850, 4],
+  "val_frames": [1860, 2067, 4],
+  "train": {"imgsz": 640, "epochs": 40, "batch": 32, "single_cls": true, "nms": false, "seed": 0, "deterministic": true,
+            "workers": 8, "cache": false, "hsv_h": 0.0, "hsv_s": 0.0, "hsv_v": 0.3, "fliplr": 0.5, "flipud": 0.5,
+            "scale": 0.2, "mosaic": 1.0, "close_mosaic": 10},
+  "weights_used": "last.pt (no checkpoint selection)",
+  "detect": {"imgsz": 5856, "conf": 0.05, "max_det": 1000, "nms": false, "quantize": 16, "batch_frames": 8},
+  "count_conf": 0.25,
+  "edge_px": 0.5,
+  "roi": "drop detections whose (edge-corrected) centre is outside roi_mask.png",
+  "gate_G1": {"frames": [1860, 2067], "tol_px": 4.0, "min_recall": 0.85, "dets_per_frame": [67, 100],
+              "on_fail": "<=15 min bug checklist; retrain once only if a bug is found; otherwise report as is, flagged"},
+  "T1": "stock bytetrack.yaml of ultralytics 8.4.222",
+  "T2_overrides": {"fuse_score": false, "match_thresh": 0.9, "track_buffer": 45, "track_high_thresh": 0.25,
+                   "track_low_thresh": 0.1, "new_track_thresh": 0.3},
+  "control_conf": 0.9,
+  "control_box": "square, side = median predicted box side (conf >= 0.25) from raw_dets.npz, rounded"
+ },
+ "arm_l": {
+  "model": "trackastra 0.5.6 general_2d, mode greedy_nodiv, edge_threshold 0.05, greedy threshold 0.5 (stock)",
+  "masks": {"foreground": "raw >= 4", "connectivity": 8, "roi_mask": false, "cap_px": 12,
+            "shared_component": "split by nearest point", "background_point": "disk radius sqrt(area/pi) on unassigned pixels",
+            "own_pixel": "always the point's label", "label": "within-frame row rank + 1, uint16"},
+  "C1": {"img_div": 5.0, "note": "stock (1, 99.8) percentiles of the whole chunk = (0, 5)"},
+  "C2": {"img_div": 20.0},
+  "hard_asserts": ["labels per frame == 1..n_t", "mask[py,px] == label for every point", "167172 rows exported, each point once",
+                   "every exported edge has dt = 1", "mean point-on-foreground hit rate >= 0.95"],
+  "tripwires": {"min_dt1_agreement": 0.95, "max_tracks_all": 4510},
+  "not_allowed": ["lower greedy threshold", "delta_t > 1", "second gap-joining pass", "untracked components as nodes"]
+ },
+ "post_freeze_deviations": [
+  "2026-12-01, after detection and before any tracking or gold result: exact duplicate boxes (same frame and xyxy) from the NMS-free head are merged in arm_d_yolo.load_dets, keeping the highest confidence (560 boxes). Rerun without it (design/local_runs/ml/sensitivity/): T2 1,617/2,217 tracks vs 1,616/2,214, 78 vs 77 tracks >=400 frames, identical gold and ghost results, 12 points exported twice."
+ ],
+ "scoring": {"scorer": "design/analysis/score_arms.py", "dropped_claims": ["R3B_B10"],
+             "outside_detector_tolerance": "4 px if median matched offset <= 2 px, else 6 px; n/a reported at 4 and 6 px",
+             "significance": "exact two-sided sign test on discordant claims scored by both, p < 0.05"}
+}

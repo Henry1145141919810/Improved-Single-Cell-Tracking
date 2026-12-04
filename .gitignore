@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# Input video (3.6 GB, not distributed) and sample pack contents
+**/data/frames/chunk_only/*.jpg
+**/data/raw_frames/
+*.zip
+
+# Run outputs
+runs/
+**/design/local_runs/
+new_modality_benchmark/data/
+new_modality_benchmark/logs/
+
+# Media that belongs in Releases, not in git
+*.mp4
+*.pt
+
+# Logs and OS / editor files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ML baseline working folders at the repo root (env.sh with absolute paths, lock files, YOLO config, tiles)
+ml_env/
+ml_work/
+
+# Presentation and NUDT outputs
+presentation/assets/
+presentation/qa/
+presentation/data/
+presentation/figures/
+presentation/demo_video/preview/
+presentation/demo_video/timeline.json
+new_modality_benchmark/NUDT_result/
+new_modality_benchmark/results/figures/
+
+# Folders created at import time by older scripts
+**/06_new_runs/
+paramecium_tracker_v4_to_v6/全长/
+
+# Frame and replay caches
+*.npy
+*.pkl

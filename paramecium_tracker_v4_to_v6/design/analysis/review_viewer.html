@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Player</title>
+<style>
+  :root { --bg:#16181c; --panel:#1f2228; --line:#30343c; --text:#e6e6e6; --dim:#9aa0a8; --accent:#4da3ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:14px; margin:0 12px 0 0; font-weight:600; }
+  select, button, input[type=number], input[type=text] { background:#2a2e35; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:3px 7px; font:inherit; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.on { background:#24476b; border-color:var(--accent); }
+  #question { color:#ffd166; margin-left:8px; }
+  main { display:flex; gap:10px; padding:10px; align-items:flex-start; }
+  #stage { flex:1 1 auto; min-width:0; }
+  #canvases { display:flex; gap:8px; flex-wrap:wrap; }
+  .pane { display:flex; flex-direction:column; gap:4px; }
+  .pane .ptitle { font-weight:600; color:var(--dim); }
+  canvas { background:#000; border:1px solid var(--line); cursor:crosshair; image-rendering:pixelated; }
+  #transport, #layers { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  #timeline { position:relative; margin-top:8px; }
+  #slider { width:100%; margin:0; }
+  #ticks { position:relative; height:14px; }
+  .tick { position:absolute; top:0; width:2px; height:10px; }
+  #readout { color:var(--dim); margin-top:6px; min-height:1.4em; }
+  aside { flex:0 0 340px; display:flex; flex-direction:column; gap:10px; max-height:calc(100vh - 70px); overflow:auto; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px; }
+  .box h2 { font-size:12px; margin:0 0 6px; text-transform:uppercase; letter-spacing:.04em; color:var(--dim); }
+  .chips span { display:inline-block; margin:2px 4px 2px 0; padding:1px 6px; border-radius:10px; border:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .ev { display:grid; grid-template-columns:52px 64px 1fr; gap:4px; padding:2px 4px; border-radius:3px; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .ev:hover { background:#2a2e35; }
+  .ev.now { background:#24476b; }
+  .ev.past { opacity:.55; }
+  .t-new { color:#7ee787; } .t-back { color:#56d4dd; } .t-missing { color:#ffa657; } .t-ends { color:#ff7b72; }
+  .t-enters, .t-leaves { color:var(--dim); }
+  .evlist { max-height:260px; overflow:auto; position:relative; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  td, th { padding:2px 4px; border-bottom:1px solid var(--line); text-align:left; }
+  td input { width:100%; }
+  tr.stale td { opacity:.45; }
+  .legend div { display:flex; align-items:center; gap:6px; margin:2px 0; }
+  .sw { width:14px; height:14px; border-radius:50%; border:2px solid; display:inline-block; flex:0 0 auto; }
+  #note { color:#ffd166; }
+  #loading { color:#ffa657; margin-left:8px; }
+  #warn { color:#ff7b72; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Review Player</h1>
+  <button id="prevItem" title="previous item">◀ item</button>
+  <select id="itemSel"></select>
+  <button id="nextItem" title="next item">item ▶</button>
+  <span id="question"></span>
+  <span id="loading"></span>
+</header>
+<main>
+  <section id="stage">
+    <div id="note"></div>
+    <div id="canvases"></div>
+    <div id="timeline">
+      <input type="range" id="slider" min="0" max="0" value="0" step="1">
+      <div id="ticks"></div>
+    </div>
+    <div id="transport">
+      <button id="first" title="first frame (Home)">⏮</button>
+      <button id="back10" title="back 10 frames (Shift+←)">−10</button>
+      <button id="back1" title="previous frame (←)">◀</button>
+      <button id="play" title="play / pause (Space)">▶ play</button>
+      <button id="fwd1" title="next frame (→)">▶</button>
+      <button id="fwd10" title="forward 10 frames (Shift+→)">+10</button>
+      <button id="last" title="last frame (End)">⏭</button>
+      <span>frame <b id="frameNo">–</b></span>
+      <span>go to # <input type="number" id="goto" style="width:80px"></span>
+      <span>speed <input type="range" id="speed" min="0" max="8" step="1" value="3"> <b id="speedLbl"></b></span>
+      <label><input type="checkbox" id="loop" checked> loop</label>
+      <span>brightness <input type="range" id="bright" min="1" max="5" step="0.5" value="2"> <b id="brightLbl"></b></span>
+      <span>zoom <select id="zoom"><option value="fit">fit</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></span>
+    </div>
+    <div id="layers">
+      <button id="tGrid" class="on" title="G">grid</button>
+      <button id="tIds" class="on" title="I">all track numbers</button>
+      <button id="tFree" class="on" title="D">untracked detections</button>
+      <button id="tTrail" class="on" title="T">trails</button>
+      <button id="tMarks" class="on" title="M">my marks</button>
+    </div>
+    <div id="readout">Move the mouse over the picture to read the position; click to mark a worm the program missed.</div>
+  </section>
+  <aside>
+    <div class="box legend">
+      <h2>Legend</h2>
+      <div><span class="sw" style="border-color:#ff4040"></span> red: the track piece before the join (part A) / end A of a claim</div>
+      <div><span class="sw" style="border-color:#33dd66"></span> green: the track piece after the join / end B</div>
+      <div><span class="sw" style="border-color:#bbbbbb"></span> other tracked worms (number = track)</div>
+      <div style="color:var(--dim)">Part B: the main tracks of each side are drawn thick (red, green, blue, yellow); colours do not match across sides</div>
+      <div><span style="color:#ff66ff;font-weight:700">◆</span> detected blob with no tracked worm on it</div>
+      <div><span style="color:#00e5ff;font-weight:700">✕</span> your mark (missed worm)</div>
+      <div style="color:var(--dim)">Keys: Space = play/pause; ← → = one frame; Shift + ← → = 10 frames; Home / End = first / last; [ ] = slower/faster; G = grid; I = numbers; D = untracked; T = trails; M = marks</div>
+    </div>
+    <div id="nowBox" class="box"><h2>In view now</h2><div id="now"></div></div>
+    <div id="evBox" class="box"><h2>Track events in this clip</h2><div id="events"></div></div>
+    <div class="box">
+      <h2>My marks (missed worms)</h2>
+      <table><thead><tr><th>item</th><th>side</th><th>frame</th><th>x</th><th>y</th><th>grid</th><th>note</th><th></th></tr></thead><tbody id="marks"></tbody></table>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+        <button id="exportCsv">export CSV</button>
+        <button id="copyCsv">copy CSV</button>
+        <button id="clearItem">clear this item</button>
+      </div>
+      <div id="warn"></div>
+    </div>
+  </aside>
+</main>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const R = window.REVIEW;
+  if (!R) { document.body.innerHTML = "<p style='padding:20px'>data.js not found next to viewer.html.</p>"; return; }
+  const SPEEDS = [1, 2, 3, 5, 8, 12, 15, 20, 30];
+  const ROLE = { red: "#ff4040", green: "#33dd66", focus0: "#ff4040", focus1: "#33dd66", focus2: "#3d8bff", focus3: "#ffd23f" };
+  const TICK = { new: "#7ee787", back: "#56d4dd", missing: "#ffa657", ends: "#ff7b72" };
+  const $ = (id) => document.getElementById(id);
+  const store = (() => { try { const k = "__t"; localStorage.setItem(k, k); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+  // marks belong to this exact data set: title + item ids + frame ranges
+  const fingerprint = R.items.map((it) => `${it.id}:${it.frames[0]}-${it.frames[it.frames.length - 1]}`).join("|");
+  let h = 0; for (let i = 0; i < fingerprint.length; i++) h = (h * 31 + fingerprint.charCodeAt(i)) | 0;
+  const MKEY = "review_marks:" + R.title + ":" + (h >>> 0).toString(16);
+  const S = { item: null, itemIndex: -1, idx: 0, playing: false, timer: null, imgs: [], gen: 0, scale: 1,
+              layers: { grid: true, ids: true, free: true, trail: true, marks: true }, marks: [], unexported: false };
+  const itemIds = new Set(R.items.map((it) => it.id));
+  document.title = R.title.split(" (")[0];
+  $("title").textContent = R.title;
+
+  function loadMarks() { try { return JSON.parse((store && store.getItem(MKEY)) || "[]"); } catch (e) { return S.marks.slice(); } }
+  function mutateMarks(fn) {            // re-read first so several open tabs do not overwrite each other
+    const cur = store ? loadMarks() : S.marks.slice();
+    fn(cur);
+    try { store && store.setItem(MKEY, JSON.stringify(cur)); } catch (e) { warnStorage(); }
+    S.marks = cur; S.unexported = true; renderMarks(); draw();
+  }
+  function warnStorage() { $("warn").textContent = "Marks cannot be saved in this browser: press export CSV before closing the page."; }
+  S.marks = loadMarks();
+  if (!store) warnStorage();
+  window.addEventListener("storage", (e) => { if (e.key === MKEY) { S.marks = loadMarks(); renderMarks(); draw(); } });
+  window.addEventListener("beforeunload", (e) => { if (!store && S.unexported && S.marks.length) { e.preventDefault(); e.returnValue = ""; } });
+
+  function hue(id) { return `hsl(${(id * 137.508) % 360},70%,68%)`; }
+  function colorOf(panel, id) { const r = panel.roles[String(id)]; return r ? ROLE[r] : hue(id); }
+  function roleOf(panel, id) { return panel.roles[String(id)] || ""; }
+  function colName(n) { let s = ""; do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0); return s; }
+
+  // ---- items
+  R.items.forEach((it, i) => { const o = document.createElement("option"); o.value = i; o.textContent = it.id + (it.kind === "B" ? "  (side by side)" : ""); $("itemSel").appendChild(o); });
+  $("itemSel").onchange = () => { openItem(+$("itemSel").value); $("itemSel").blur(); };
+  $("prevItem").onclick = () => { if (S.itemIndex > 0) openItem(S.itemIndex - 1); };
+  $("nextItem").onclick = () => { if (S.itemIndex < R.items.length - 1) openItem(S.itemIndex + 1); };
+
+  function grid(it) { const size = it.crop.size; return { cell: size <= 300 ? 20 : size <= 500 ? 40 : 60, x0: it.crop.x0, y0: it.crop.y0, size }; }
+  function cellName(g, x, y) {
+    const c = Math.floor((x - g.x0) / g.cell), r = Math.floor((y - g.y0) / g.cell);
+    if (c < 0 || r < 0 || x > g.x0 + g.size || y > g.y0 + g.size) return "";
+    return colName(c) + (r + 1);
+  }
+
+  function openItem(i) {
+    if (i < 0 || i >= R.items.length) return;
+    stop();
+    S.itemIndex = i; S.item = R.items[i]; S.idx = 0; $("itemSel").value = i;
+    try { history.replaceState(null, "", "#" + R.items[i].id); } catch (e) {}
+    const it = S.item;
+    $("question").textContent = it.kind === "A" ? "Question: is the green worm the same worm as the red one?  (是 / 否 / 不确定)"
+      : it.kind === "B" ? "Question, per side: does any number jump onto a different worm?  (有 / 没有 / 不确定)" : "";
+    $("note").textContent = it.note || "";
+    const box = $("canvases"); box.innerHTML = "";
+    S.canvases = it.panels.map((p, k) => {
+      const pane = document.createElement("div"); pane.className = "pane";
+      const t = document.createElement("div"); t.className = "ptitle"; t.textContent = p.title || (it.kind === "A" ? "" : "side " + (k + 1));
+      const c = document.createElement("canvas");
+      pane.appendChild(t); pane.appendChild(c); box.appendChild(pane);
+      c.addEventListener("mousemove", (e) => hover(e, c));
+      c.addEventListener("mouseleave", () => { $("readout").textContent = ""; });
+      c.addEventListener("click", (e) => addMark(e, c, k));
+      return c;
+    });
+    $("slider").max = it.frames.length - 1; $("slider").value = 0;
+    const ticks = $("ticks"); ticks.innerHTML = "";
+    const addTick = (f, col, title) => {
+      const j = it.frames.indexOf(f); if (j < 0) return;
+      const frac = j / Math.max(1, it.frames.length - 1), d = document.createElement("div");
+      d.className = "tick"; d.style.left = `calc(8px + (100% - 16px) * ${frac} - 1px)`; d.style.background = col; d.title = title; ticks.appendChild(d);
+    };
+    it.panels.forEach((p) => p.events.forEach((e) => { if (TICK[e[1]]) addTick(e[0], TICK[e[1]], `#${e[0]} ${e[1]} ${e[2]}`); }));
+    if (it.marks) { addTick(it.marks.red_end, "#ff4040", "red ends"); addTick(it.marks.green_start, "#33dd66", "green starts"); }
+    // images: a generation token keeps late callbacks of the previous item out
+    S.imgs.forEach((im) => { if (im) { im.onload = im.onerror = null; } });
+    const gen = ++S.gen; let done = 0, failed = 0;
+    const status = () => {
+      if (gen !== S.gen) return;
+      const n = it.frames.length;
+      $("loading").textContent = failed ? `${failed} of ${n} frames failed to load (looked in ${it.img})` : done < n ? `loading ${done}/${n}` : "";
+    };
+    S.imgs = it.frames.map((f, j) => {
+      const im = new Image();
+      im.onload = () => { if (gen !== S.gen) return; done++; status(); if (j === S.idx) draw(); };
+      im.onerror = () => { if (gen !== S.gen) return; done++; failed++; status(); };
+      im.src = it.img + f + ".jpg";
+      return im;
+    });
+    status(); renderEvents(); renderMarks(); resize(); draw();
+  }
+
+  function scale() {
+    const it = S.item, z = $("zoom").value, n = it.panels.length;
+    if (z !== "fit") return parseFloat(z);
+    const byW = ($("stage").clientWidth - 12 * n) / n / it.crop.size, byH = (window.innerHeight - 260) / it.crop.size;
+    return Math.max(0.5, Math.min(byW, byH, 4));
+  }
+  function resize() { const s = scale(), px = Math.round(S.item.crop.size * s); S.canvases.forEach((c) => { c.width = px; c.height = px; }); S.scale = s; }
+  window.addEventListener("resize", () => { if (S.item) { resize(); draw(); } });
+  $("zoom").onchange = () => { resize(); draw(); $("zoom").blur(); };
+
+  function toCanvas(x, y) { return [(x - S.item.crop.x0) * S.scale, (y - S.item.crop.y0) * S.scale]; }
+  function fromEvent(e, c) {
+    const r = c.getBoundingClientRect();
+    return [S.item.crop.x0 + (e.clientX - r.left - c.clientLeft) / S.scale, S.item.crop.y0 + (e.clientY - r.top - c.clientTop) / S.scale];
+  }
+
+  function draw() {
+    const it = S.item; if (!it) return;
+    const f = it.frames[S.idx], g = grid(it), s = S.scale, bright = +$("bright").value;
+    $("frameNo").textContent = "#" + f + `  (${S.idx + 1}/${it.frames.length})`;
+    $("slider").value = S.idx;
+    it.panels.forEach((p, k) => {
+      const c = S.canvases[k], ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, c.width, c.height);
+      const im = S.imgs[S.idx];
+      if (im && im.complete && im.naturalWidth) { ctx.filter = `brightness(${bright})`; ctx.drawImage(im, 0, 0, c.width, c.height); ctx.filter = "none"; }
+      if (S.layers.grid) drawGrid(ctx, g, s);
+      if (S.layers.trail) {
+        const hist = {};
+        for (let j = Math.max(0, S.idx - 6); j <= S.idx; j++) (p.tracks[it.frames[j]] || []).forEach(([id, x, y]) => { (hist[id] = hist[id] || []).push([x, y]); });
+        Object.entries(hist).forEach(([id, pts]) => {
+          if (pts.length < 2) return;
+          ctx.strokeStyle = colorOf(p, +id); ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5; ctx.beginPath();
+          pts.forEach(([x, y], q) => { const [a, b] = toCanvas(x, y); q ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
+          ctx.stroke(); ctx.globalAlpha = 1;
+        });
+      }
+      if (S.layers.free) (p.untracked[f] || []).forEach(([x, y]) => {
+        const [a, b] = toCanvas(x, y); ctx.fillStyle = "#ff66ff"; ctx.beginPath();
+        ctx.moveTo(a, b - 5); ctx.lineTo(a + 5, b); ctx.lineTo(a, b + 5); ctx.lineTo(a - 5, b); ctx.closePath(); ctx.fill();
+      });
+      if (it.marks && it.marks.red_xy) {
+        [[it.marks.red_xy, "#a00000"], [it.marks.green_xy, "#008a2e"]].forEach(([xy, col]) => {
+          const [a, b] = toCanvas(xy[0], xy[1]); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(a, b, 3.5, 0, 2 * Math.PI); ctx.stroke();
+        });
+      }
+      (p.tracks[f] || []).forEach(([id, x, y]) => {
+        const [a, b] = toCanvas(x, y), role = roleOf(p, id), col = colorOf(p, id);
+        ctx.strokeStyle = col; ctx.lineWidth = role ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.arc(a, b, role ? 11 : 8, 0, 2 * Math.PI); ctx.stroke();
+        if (S.layers.ids || role) { ctx.font = (role ? "bold " : "") + "12px system-ui"; ctx.fillStyle = col; ctx.fillText(String(id), a + 10, b - 8); }
+      });
+      if (S.layers.marks) S.marks.filter((m) => m.item === it.id && m.panel === k && Math.abs(m.frame - f) <= 2).forEach((m) => {
+        const [a, b] = toCanvas(m.x, m.y); ctx.strokeStyle = "#00e5ff"; ctx.globalAlpha = m.frame === f ? 1 : 0.35; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(a - 7, b - 7); ctx.lineTo(a + 7, b + 7); ctx.moveTo(a + 7, b - 7); ctx.lineTo(a - 7, b + 7); ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      if (it.marks) {
+        const tag = f === it.marks.red_end ? "red ends here" : f === it.marks.green_start ? "green starts here" : "";
+        if (tag) { ctx.font = "bold 13px system-ui"; ctx.fillStyle = "#ffd166"; ctx.fillText(tag, 8, c.height - 10); }
+      }
+    });
+    renderNow(f);
+    highlightEvents(f);
+  }
+
+  function drawGrid(ctx, g, s) {
+    ctx.strokeStyle = "rgba(120,170,255,0.28)"; ctx.lineWidth = 1; ctx.font = "10px system-ui"; ctx.fillStyle = "rgba(160,200,255,0.85)";
+    const n = Math.ceil(g.size / g.cell);
+    for (let i = 0; i <= n; i++) {
+      const p = i * g.cell * s;
+      ctx.beginPath(); ctx.moveTo(p + 0.5, 0); ctx.lineTo(p + 0.5, g.size * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, p + 0.5); ctx.lineTo(g.size * s, p + 0.5); ctx.stroke();
+      if (i < n) { ctx.fillText(colName(i), p + 3, 10); ctx.fillText(String(i + 1), 2, p + 12); }
+    }
+  }
+
+  function renderNow(f) {
+    $("now").innerHTML = S.item.panels.map((p) => {
+      const rows = (p.tracks[f] || []).slice().sort((a, b) => (roleOf(p, b[0]) ? 1 : 0) - (roleOf(p, a[0]) ? 1 : 0) || a[0] - b[0]);
+      const chips = rows.map(([id]) => `<span style="border-color:${colorOf(p, id)};color:${colorOf(p, id)}">${id}</span>`).join("");
+      return `<div style="margin-bottom:6px"><b>${p.title || "tracked"}</b> · ${rows.length} tracked, ${(p.untracked[f] || []).length} untracked detection(s)<div class="chips">${chips || "<i>none</i>"}</div></div>`;
+    }).join("");
+  }
+
+  function renderEvents() {
+    $("events").innerHTML = S.item.panels.map((p) => {
+      const rows = p.events.map((e) => `<div class="ev" data-f="${e[0]}"><span>#${e[0]}</span><span class="t-${e[1]}">${e[1]}</span><span><b style="color:${colorOf(p, e[2])}">${e[2]}</b> ${e[3]}</span></div>`).join("");
+      return `<div style="margin-bottom:6px"><b>${p.title || "tracks"}</b><div class="evlist">${rows || "<i>no events</i>"}</div></div>`;
+    }).join("");
+    $("events").querySelectorAll(".ev").forEach((d) => { d.onclick = () => seekFrame(+d.dataset.f); });
+  }
+  function highlightEvents(f) {
+    $("events").querySelectorAll(".evlist").forEach((list) => {
+      let first = null;
+      list.querySelectorAll(".ev").forEach((d) => { const ef = +d.dataset.f; d.classList.toggle("now", ef === f); d.classList.toggle("past", ef < f); if (!first && ef >= f) first = d; });
+      if (S.playing && first) list.scrollTop = Math.max(0, first.offsetTop - list.clientHeight / 3);   // scroll only the list, not the page
+    });
+  }
+
+  function hover(e, c) {
+    const [x, y] = fromEvent(e, c), g = grid(S.item);
+    $("readout").textContent = `frame #${S.item.frames[S.idx]} · x ${x.toFixed(0)}, y ${y.toFixed(0)} (channel strip pixels) · grid ${cellName(g, x, y)}`;
+  }
+  function addMark(e, c, k) {
+    const [x, y] = fromEvent(e, c), g = grid(S.item), it = S.item;
+    const m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), item: it.id, panel: k, side: it.panels[k].title || "",
+                frame: it.frames[S.idx], x: +x.toFixed(1), y: +y.toFixed(1), grid: cellName(g, x, y), note: "" };
+    mutateMarks((list) => list.push(m));
+  }
+  function renderMarks() {
+    const tb = $("marks");
+    tb.innerHTML = S.marks.map((m, i) => {
+      const ok = itemIds.has(m.item);
+      return `<tr class="${ok ? "" : "stale"}" title="${ok ? "" : "this item is not in the current data"}"><td>${m.item}</td><td>${m.side}</td><td><a href="#" data-id="${m.id}" class="jump">#${m.frame}</a></td><td>${(+m.x).toFixed(0)}</td><td>${(+m.y).toFixed(0)}</td><td>${m.grid}</td><td><input type="text" data-id="${m.id}" value="${String(m.note || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}"></td><td><button data-del="${m.id}">✕</button></td></tr>`;
+    }).join("");
+    tb.querySelectorAll("input").forEach((inp) => { inp.onchange = () => mutateMarks((list) => { const m = list.find((q) => q.id === inp.dataset.id); if (m) m.note = inp.value; }); });
+    tb.querySelectorAll("button[data-del]").forEach((b) => { b.onclick = () => mutateMarks((list) => { const i = list.findIndex((q) => q.id === b.dataset.del); if (i >= 0) list.splice(i, 1); }); });
+    tb.querySelectorAll("a.jump").forEach((a) => {
+      a.onclick = (ev) => {
+        ev.preventDefault();
+        const m = S.marks.find((q) => q.id === a.dataset.id); if (!m) return;
+        const i = R.items.findIndex((it) => it.id === m.item); if (i < 0) return;
+        if (i !== S.itemIndex) openItem(i);
+        seekFrame(m.frame);
+      };
+    });
+  }
+  function csv() {
+    const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    return ["item,side,frame,x,y,grid,note"].concat(S.marks.map((m) => [m.item, m.side, m.frame, m.x, m.y, m.grid, m.note].map(q).join(","))).join("\r\n");
+  }
+  $("exportCsv").onclick = () => {
+    const blob = new Blob(["﻿" + csv()], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "missed_worms_marks.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); S.unexported = false;
+  };
+  $("copyCsv").onclick = () => {
+    const t = csv(), fallback = () => prompt("Copy the marks:", t);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { S.unexported = false; }, fallback); else fallback();
+  };
+  $("clearItem").onclick = () => { if (confirm("Delete all marks of " + S.item.id + "?")) mutateMarks((list) => { for (let i = list.length - 1; i >= 0; i--) if (list[i].item === S.item.id) list.splice(i, 1); }); };
+
+  // ---- transport
+  const clampIdx = (i) => Math.max(0, Math.min(S.item.frames.length - 1, i));
+  function seek(i, wrap) { const n = S.item.frames.length; S.idx = wrap && $("loop").checked ? (i % n + n) % n : clampIdx(i); draw(); }
+  function seekFrame(f) { const i = S.item.frames.indexOf(f); if (i >= 0) { stop(); seek(i); } }
+  function fps() { return SPEEDS[+$("speed").value]; }
+  function tick() {
+    if (S.idx >= S.item.frames.length - 1 && !$("loop").checked) { stop(); return; }
+    seek(S.idx + 1, true); S.timer = setTimeout(tick, 1000 / fps());
+  }
+  function play() {
+    if (S.playing) return;
+    if (!$("loop").checked && S.idx >= S.item.frames.length - 1) seek(0);
+    S.playing = true; $("play").textContent = "⏸ pause"; $("play").classList.add("on"); S.timer = setTimeout(tick, 1000 / fps());
+  }
+  function stop() { S.playing = false; clearTimeout(S.timer); $("play").textContent = "▶ play"; $("play").classList.remove("on"); }
+  $("play").onclick = () => (S.playing ? stop() : play());
+  $("first").onclick = () => { stop(); seek(0); };
+  $("last").onclick = () => { stop(); seek(S.item.frames.length - 1); };
+  $("back1").onclick = () => { stop(); seek(S.idx - 1, true); };
+  $("fwd1").onclick = () => { stop(); seek(S.idx + 1, true); };
+  $("back10").onclick = () => { stop(); seek(S.idx - 10); };
+  $("fwd10").onclick = () => { stop(); seek(S.idx + 10); };
+  $("slider").oninput = () => { stop(); S.idx = +$("slider").value; draw(); };
+  const gotoFrame = () => {
+    const f = parseInt($("goto").value, 10), it = S.item;
+    if (it.frames.indexOf(f) < 0) { $("readout").textContent = `#${f} is outside this clip (#${it.frames[0]}–#${it.frames[it.frames.length - 1]})`; return; }
+    seekFrame(f);
+  };
+  $("goto").onchange = gotoFrame;
+  $("goto").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); gotoFrame(); } };
+  const showSpeed = () => { $("speedLbl").textContent = fps() + " frames/s" + (fps() === 15 ? " (real time)" : ""); };
+  $("speed").oninput = showSpeed; $("speed").onchange = () => $("speed").blur(); showSpeed();
+  const showBright = () => { $("brightLbl").textContent = $("bright").value + "×"; };
+  $("bright").oninput = () => { showBright(); draw(); }; $("bright").onchange = () => $("bright").blur(); showBright();
+  $("loop").onchange = () => $("loop").blur();
+  const toggles = { tGrid: "grid", tIds: "ids", tFree: "free", tTrail: "trail", tMarks: "marks" };
+  Object.entries(toggles).forEach(([id, key]) => { $(id).onclick = () => { S.layers[key] = !S.layers[key]; $(id).classList.toggle("on", S.layers[key]); draw(); }; });
+
+  document.addEventListener("keyup", (e) => { if (e.key === " " && (e.target.tagName === "BUTTON" || e.target.type === "checkbox")) e.preventDefault(); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !S.item) return;
+    const k = e.key, tag = e.target.tagName, type = e.target.type;
+    if (tag === "TEXTAREA" || (tag === "INPUT" && (type === "text" || type === "number"))) return;
+    if (tag === "SELECT") { if (k !== " " && k !== "ArrowLeft" && k !== "ArrowRight") return; e.target.blur(); }
+    if (e.target.id === "slider" && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(k) && !e.shiftKey) return;   // the timeline handles these itself
+    if ((tag === "BUTTON" || type === "checkbox") && k === " ") e.target.blur();
+    if (k === " ") { e.preventDefault(); S.playing ? stop() : play(); }
+    else if (k === "ArrowRight") { e.preventDefault(); stop(); e.shiftKey ? seek(S.idx + 10) : seek(S.idx + 1, true); }
+    else if (k === "ArrowLeft") { e.preventDefault(); stop(); e.shiftKey ? seek(S.idx - 10) : seek(S.idx - 1, true); }
+    else if (k === "Home") { e.preventDefault(); stop(); seek(0); }
+    else if (k === "End") { e.preventDefault(); stop(); seek(S.item.frames.length - 1); }
+    else if (k === "[") { $("speed").value = Math.max(0, +$("speed").value - 1); showSpeed(); }
+    else if (k === "]") { $("speed").value = Math.min(SPEEDS.length - 1, +$("speed").value + 1); showSpeed(); }
+    else if (k === "g" || k === "G") $("tGrid").click();
+    else if (k === "i" || k === "I") $("tIds").click();
+    else if (k === "d" || k === "D") $("tFree").click();
+    else if (k === "t" || k === "T") $("tTrail").click();
+    else if (k === "m" || k === "M") $("tMarks").click();
+  });
+
+  const fromHash = () => R.items.findIndex((it) => it.id === decodeURIComponent(location.hash.slice(1)));
+  window.addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0 && i !== S.itemIndex) openItem(i); });
+  const start = fromHash();
+  openItem(start >= 0 ? start : 0);
+})();
+</script>
+</body>
+</html>
