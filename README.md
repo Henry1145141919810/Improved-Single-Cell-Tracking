@@ -330,5 +330,10 @@ GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff).
 
 ## License
 
-Code: [MIT](LICENSE). The input video is not distributed; NUDT-MIRSDT and the third-party tools used for the baselines
-keep their own terms.
+Code: [MIT](LICENSE), except the scoring rule in `new_modality_benchmark/tools/nudt_score.py`, which follows DTUM's
+`ShootingRules.py` (no upstream license) and is not covered by the MIT grant.
+
+Data: the full 3.6 GB input video is not distributed. The 150-frame sample pack, the GIFs in `docs/media` and the demo
+render are shared with the data owner's permission and are not covered by the MIT grant. The fine-tuned YOLO26s weights
+in `run_records.zip` follow Ultralytics' AGPL-3.0 terms. NUDT-MIRSDT and the other third-party tools used for the
+baselines keep their own terms.

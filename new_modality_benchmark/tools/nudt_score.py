@@ -3,6 +3,10 @@
 GT = masks_centroid (TestSetLoader default fullSupervision=False). Output maps are binary PNGs (non-zero = detection),
 one per frame, at <pred_dir>/Sequence<N>/<00001..00100>.png, same shape as the image. A missing file = empty output.
 Pixel count per frame = m * n (actual frame size), as in train.py validation.
+
+License: the scoring rule follows DTUM's ShootingRules.py
+(github.com/TinaLRJ/Multi-frame-infrared-small-target-detection-DTUM), which has no upstream license, so this file is
+not covered by the repository's MIT grant.
 """
 import argparse
 import json
