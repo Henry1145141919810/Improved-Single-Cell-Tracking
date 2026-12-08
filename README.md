@@ -56,9 +56,9 @@ video. A modern ML baseline (YOLO26s + ByteTrack) keeps 3.
 **Demo video (3 min 26 s, captions, no narration)** — what the problem is, why simple trackers fail, how V7 works, the
 whole video with tracks, and the results.
 
-https://github.com/user-attachments/assets/55f5bd05-c6d1-41b4-851d-5219156baccd
+**[Watch the demo video (MP4, 1080p, 58 MB)](https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/releases/download/v1.0.0/CIS5810_Group28_Demo_Video.mp4)**
 
-<sub>720p preview above (press play). Full-resolution (1080p) file in the <a href="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/releases/tag/v1.0.0">v1.0.0 release</a>, together with the slides.</sub>
+<sub>From the <a href="https://github.com/Henry1145141919810/Improved-Single-Cell-Tracking/releases/tag/v1.0.0">v1.0.0 release</a>, together with the slides.</sub>
 
 **Short clips** (all from the real video; contrast boosted for display):
 
