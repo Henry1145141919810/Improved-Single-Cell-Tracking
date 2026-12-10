@@ -38,15 +38,25 @@ experimentalists use, keeps a cell for 31 frames on average (about 2 s).
 final tracker **V7** keeps a cell for **651 frames on average (43 s)**; **54** of its tracks cover at least 60% of the
 video. A modern ML baseline (YOLO26s + ByteTrack) keeps 3.
 
+**Version names.** This repository follows the final report. The post-midterm iterations are **V5** (modular
+rebuild), **V6** (video-calibrated scales, HMM ghost model and layer-1 soft stitching; the layer-1 stage of the V7 run)
+and **V7** (V6 + layer-2 dim-cell bridging). The wall-direction diagnostic `t4_reversal`, called V6 in the slides and
+the demo video, is **V5 + wall-dir** here; its code alias `win_entry.py v6` is unchanged. A hardened V7 (**V7\***)
+was finished after Final Project Day; its results are [below](#hardening-and-robustness), and its code is not yet in
+this repository.
+
 ## Highlights
 
 - **21× longer tracks than Fiji / TrackMate** (mean span 651 vs 31 frames), 5.6× longer than YOLO26s + ByteTrack (117).
 - **54 tracks cover ≥ 60% of the video, 28 cover ≥ 90%, 15 span all 2,067 frames**, with no labelled training data.
 - **Linking, not detection, decides track length.** ByteTrack fed our own detections still keeps only 3 tracks over 60%;
   our gain comes from how we link, wait through contacts and repair gaps offline.
-- **Identity is a trade-off.** On the 52 gold claims that V4–V7 can all be scored on, V7 keeps the same cell together
-  less often than V5 and V6 (32 of 43 vs 41 and 40) and keeps different cells apart more often (5 of 9 vs 1
-  and 4; not significant). V6 is right most often overall (details below).
+- **Identity is a trade-off.** On the 52 gold claims that V4, V5, V5 + wall-dir and V7 can all be scored on, V7 keeps the same cell together
+  less often than V5 and V5 + wall-dir (32 of 43 vs 41 and 40) and keeps different cells apart more often (5 of 9
+  vs 1 and 4; not significant). V5 + wall-dir is right most often overall (details below).
+- **Robust to parameter and scale changes.** In 99 full-video runs, V7's dimensionless stitcher halves the worst-case
+  span drift of V5's pixel stitcher under ±30% joint parameter changes (35.8% → 18.3%), and V7's normalised ghost
+  features are unchanged by 0.7–1.3× contrast and scale drift, where V5's fixed rules fall to 24.5% agreement.
 - **Transfers to another modality.** On the NUDT-MIRSDT infrared small-target benchmark, V7 ranks 8th of 25 methods
   in detection on the 8 hardest test sequences (13th on all 20 sequences), with settings rescaled from training
   statistics; false alarms are its weakness (22nd).
@@ -131,7 +141,7 @@ flowchart LR
 </tr>
 <tr>
 <td><img src="docs/media/step_dim_bridge.gif" width="100%" alt="step 8: dim-cell bridge across a faint gap"><br><b>Step 8.</b> A 22-point dim-cell bridge (green) across 22 frames where the cell is too faint to detect (grey 6; typical tracked point: 18).</td>
-<td><img src="docs/media/v6_reversal_check.gif" width="100%" alt="V6 wall-direction check refuses a join"><br><b>V6's wall-direction check</b> (not in V7): a join of two ends moving in opposite directions along a wall is refused.</td>
+<td><img src="docs/media/v6_reversal_check.gif" width="100%" alt="V5 + wall-dir refuses a join"><br><b>V5 + wall-dir</b> (diagnostic, not in V7): a join of two ends moving in opposite directions along a wall is refused.</td>
 </tr>
 </table>
 
@@ -163,21 +173,54 @@ cell; a claim is scored only if the tracker has a point within 1.5 px of both si
 Fiji and V1 from our midterm report (same video, same filter; gold not scored). The YOLO detector was fine-tuned on
 tiles labelled with V5's detections, so this comparison measures linking, not detection.
 
-**Identity.** On the 52 gold claims every version from V4 on can be scored on
+**Identity.** On the 52 gold claims that V4, V5, V5 + wall-dir and V7 can all be scored on
 (43 "same", 9 "different"):
 
-| | V4 | V5 | V6 | V7 |
+| | V4 | V5 | V5 + wall-dir | V7 |
 |---|---:|---:|---:|---:|
 | Same cell kept together (of 43) | **41** | **41** | 40 | 32 |
 | Different cells kept apart (of 9) | 1 | 1 | 4 | **5** |
 | Right in total (of 52) | 42 | 42 | **44** | 37 |
 
 Reading this table: V7 keeps different cells apart most often on these 9 claims, but not significantly (p = 0.22
-against V5, 1.0 against V6), and 8 of the 17 "different" claims cannot be scored for V7 at all (V6 is right on 7 of
-them). V7 keeps the same cell together less often than V5: V5 is right and V7 wrong on 10 "same" claims, the reverse
-on 1 (paired sign test p = 0.012). V6's gain comes from a rule designed on these labels, so it is in-sample.
-V7 is still the final tracker because its tracks are the longest. Fixing its same-cell breaks is the first item of
+against V5, 1.0 against V5 + wall-dir), and 8 of the 17 "different" claims cannot be scored for V7 at all (V5 +
+wall-dir is right on 7 of them). V7 keeps the same cell together less often than V5: V5 is right and V7 wrong on 10 "same" claims, the reverse
+on 1 (paired sign test p = 0.012). V5 + wall-dir's gain comes from a rule designed on these labels, so it is
+in-sample.
+V7, in its hardened form V7\*, is still the final tracker because its tracks are the longest and it avoids forced
+joins in dense overlaps. Fixing its same-cell breaks is the first item of
 future work ([docs/history.md](docs/history.md#next)).
+
+### Hardening and robustness
+
+**Hardened V7 (V7\*).** After Final Project Day the V7 modules were run from one entry point and hardened step by step
+(full video, main tracks with at least 6 points; Case A / B = audited dense-overlap events: 10 continuity events and 21
+swap or contamination events):
+
+| Variant | Tracks | Mean span | ≥ 400 frames | ≥ 60% | ≥ 90% | ≥ 90% detected | Jumps | Case A / B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| V7 integrated (`r5_final_strong`, one entry point) | 279 | **675** | 149 | **53** | **32** | **28** | **117** | 0/10 · 0/21 |
+| + three overlap-split fixes | 291 | 647 | 152 | 52 | 29 | 21 | 124 | **8/10 · 21/21** |
+| + conservative overlap hold | 294 | 642 | 156 | 51 | 28 | 19 | 120 | **8/10 · 21/21** |
+| + multi-round elimination, strict tier | 327 | 573 | **162** | 46 | 25 | 19 | 119 | **8/10 · 21/21** |
+| **+ multi-round elimination, tight tier = V7\*** | 309 | 611 | 159 | 48 | 30 | 21 | 119 | **8/10 · 21/21** |
+
+The overlap fixes resolve 8 of 10 and 21 of 21 audited overlap events at some cost in length. Frame-by-frame audits of
+V7\* found all 5 sampled interior breaks to be genuine fades or correctly refused swaps. In 250 of 252 windows where a
+dim cell drifts through a dense overlap (99.2%), no unowned target is visible in the frame: the remaining breaks are a
+limit of 2D imaging, not of the linker.
+
+**Robustness before (V5) and after (V7) the dimensionless formulation**, 99 full-video runs, no retuning:
+
+<p align="center"><img src="docs/media/robustness_99run.png" width="900" alt="robustness of V5 and V7 under parameter changes, rescaling and contrast drift"></p>
+
+| Test | V5 | V7 |
+|---|---:|---:|
+| Joint ±30% change of gate and scales: join agreement (Jaccard) / mean-span drift | 49.4% / +35.8% … −31.9% | **65.8% / +18.3% … −12.4%** |
+| 0.7–1.3× rescaling: mean-span drift (V7 as implemented / fully dimensionless) | +31.2% … −17.0% | **+9.1% … −3.0% / ≤ 1.2%** |
+| Ghost pruning under 0.7–1.3× brightness + scale drift: agreement | 24.5% | **100.0%** |
+
+Per-run data, the script and notes: [results/robustness_99run](results/robustness_99run/).
 
 **Transfer: NUDT-MIRSDT infrared small targets.** Does the same code work on a different kind of video? We use the
 20 thermal-infrared test sequences, each with one small moving target, scored with a line-by-line port of the dataset
@@ -241,7 +284,7 @@ public (ask the authors).
 | What | Command | Time (CPU) |
 |---|---|---|
 | V7, final tracker | `python win_entry.py v7` in `paramecium_tracker_v7/` | about 1.5 h |
-| V4 / V5 / V6 | `python win_entry.py v5` (or `v4`, `v6`) in `paramecium_tracker_v4_to_v6/` | 20–25 min each |
+| V4 / V5 / V5 + wall-dir | `python win_entry.py v5` (or `v4`, `v6` for V5 + wall-dir) in `paramecium_tracker_v4_to_v6/` | 20–25 min each |
 | Unit tests (no data needed) | `python -m unittest discover -s . -p "test_*.py"` in either tracker folder | seconds (125 + 89 tests) |
 | Structure and gold-set scores | `python score_arms.py v7=<run folder>` in `paramecium_tracker_v4_to_v6/design/analysis/` (needs the V5 reference run, [reproduce.md §4](docs/reproduce.md#4-score-a-run)) | seconds |
 | ML baselines | see [paramecium_tracker_v4_to_v6/design/ml_baseline](paramecium_tracker_v4_to_v6/design/ml_baseline/README.md) | GPU recommended |
@@ -264,10 +307,10 @@ the archived point table does. Step-by-step guide: [docs/reproduce.md](docs/repr
 │   ├── src/                     detection, matching, splitting, ghost model, reverse tracking, stitching, dim bridging
 │   ├── data/                    detector settings, ROI and wall masks, scene scale (frames go here, not in git)
 │   └── archived_v7_run_scripts/ the offline scripts behind V7's reported numbers
-├── paramecium_tracker_v4_to_v6/ V4, V5, V6 (win_entry.py v4|v5|v6), 89 unit tests
+├── paramecium_tracker_v4_to_v6/ V4, V5, V5 + wall-dir (win_entry.py v4|v5|v6), 89 unit tests
 │   └── design/                  scorer and gold set (analysis/, gold/), ML baselines (ml_baseline/)
 ├── new_modality_benchmark/      NUDT-MIRSDT infrared test: ported V5 and V7 code, scorer, frozen configs
-├── results/                     every table behind the report: version metrics, ML baseline, NUDT, gold set, V7 provenance
+├── results/                     every table behind the report: version metrics, ML baseline, NUDT, gold set, V7 provenance, robustness study
 ├── tools/                       render_tracks.py (tracks → MP4/GIF), make_sample_data.py
 ├── presentation/                scripts for the demo clips, the demo video and the report figure
 ├── earlier_versions/            midterm-era code (interactive batch pipeline, V4 development)
@@ -284,15 +327,19 @@ the archived point table does. Step-by-step guide: [docs/reproduce.md](docs/repr
 | V3 | track history decides where and how dimly to look | 339 | 27 |
 | V4 | mutual matching, overlap splitting, ghost trimming, reverse tracking | 558 | 43 |
 | V5 | modular rebuild with a regression harness; stitching fixes as switches | 549 | 43 |
-| V6 | wall-direction check on stitch joins (best identity, shorter tracks) | 476 | 31 |
-| **V7** | HMM ghost cleaning, rebuilt reverse pass, soft stitching, dim-cell bridging | **651** | **54** |
+| V5 + wall-dir | diagnostic: wall-direction check on stitch joins (best identity, shorter tracks; alias `v6`) | 476 | 31 |
+| V6 | video-calibrated scales, patch appearance, HMM ghost model, layer-1 soft stitching | 606 | 52 |
+| **V7** | V6 + layer-2 dim-cell bridging | **651** | **54** |
+| V7\* | hardened V7: overlap fixes, conservative hold, multi-round elimination (30 tracks ≥ 90%) | 611 | 48 |
 
 What each iteration changed, why, and what it cost: [docs/history.md](docs/history.md).
 
 ## Limitations
 
-- **Identity at same-cell junctions.** V7 breaks more same-cell junctions than V5 and V6 (32/43 vs 41/43 and 40/43 on
-  common claims), and 20 of 72 gold claims cannot be scored for V7.
+- **Identity at same-cell junctions.** V7 breaks more same-cell junctions than V5 and V5 + wall-dir (32/43 vs 41/43
+  and 40/43 on common claims), and 20 of 72 gold claims cannot be scored for V7.
+- **Hardened V7 code.** The V7\* results above come from the teammate's hardened release, which is not yet in this
+  repository; `paramecium_tracker_v7/` holds V7 integrated.
 - **The gold set is a check, not a ground truth.** Its claims were sampled at joins made by V4/V5-era trackers.
 - **Runtime.** About 1.5 h per video on a laptop CPU, almost all in the online pass and reverse tracking.
 - **Clutter.** On infrared data, false tracks on changing background clutter dominate the false alarms.
@@ -303,8 +350,8 @@ CIS 5810 (Computer Vision), University of Pennsylvania, Fall 2026 — Group 28.
 
 | | Main contributions |
 |---|---|
-| **Henry Huang** | V5 rebuild and regression harness, V6 wall-direction check, gold set and blind reviews, ML baselines, NUDT-MIRSDT benchmark, unified evaluation |
-| **Arthur Lu** | V4 completion (ghost trimming, stitching fixes), V7 online fixes, HMM ghost cleaning, soft stitching and dim-cell bridging, verification videos |
+| **Arthur Lu** | V4 completion (dynamic-threshold continuation, ghost trimming, stitching fixes); V6–V7 architecture (HMM ghost model, overlap splitting and conservative hold, soft stitching and multi-round elimination, dim-cell bridging); robustness study, 2D limit test and audit videos |
+| **Henry Huang** | V5 rebuild and regression harness, V5 + wall-dir, gold set and blind reviews, ML baselines, NUDT-MIRSDT benchmark, unified evaluation |
 
 Problem framing, pipeline design, the presentation and the demo video were shared equally.
 

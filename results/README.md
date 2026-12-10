@@ -14,7 +14,7 @@ The files use run names next to the version numbers:
 | V3 | build V70 (midterm) | History-guided local search |
 | V4 | `rs69`, `rs69_fix_stitch` | V4 variant |
 | V5 | `t2_final` | Modular rebuild with a regression harness; stitching fixes as switches |
-| V6 | `t4_reversal` | V5 plus a wall-direction check on stitch joins |
+| V5 + wall-dir (V6 in these files and the slides; alias `v6`) | `t4_reversal` | V5 plus a wall-direction check on stitch joins |
 | V7 | `r5_final_strong`, "V7 strong" | The final tracker; `strong_25ge90_final.csv.gz` is its reported point table |
 | V7 strict | `r5_final` | The strict branch of the same V7 run, shown for comparison |
 
@@ -35,6 +35,7 @@ midterm report. V4 to V7 were rescored on the full 2,067-frame video.
 | [`nudt_mirsdt/V7/`](nudt_mirsdt/V7/) | The same benchmark with V7: [`README.md`](nudt_mirsdt/V7/README.md), tables with V5 and V7, `figures/nudt_pd_vs_fa_v5_v7.png` | NUDT table and figure |
 | [`gold_set/gold_links.csv`](gold_set/gold_links.csv), [`gold_ghosts.csv`](gold_set/gold_ghosts.csv) | The human-labelled gold set used for every identity and ghost score | Identity rows of the tables above |
 | [`v7_provenance/`](v7_provenance/) | Resolved configuration and scene scale of the archived V7 online run, and stage tables from the online run to layer 1 to the final output | Stage table |
+| [`robustness_99run/`](robustness_99run/) | The 99-run robustness study, before (V5) and after (V7) the dimensionless formulation: per-run CSV, figure, script, notes | Robustness table and figure |
 
 The all-versions figure is drawn by
 [`../presentation/report_figures/make_version_chart.py`](../presentation/report_figures/make_version_chart.py). The

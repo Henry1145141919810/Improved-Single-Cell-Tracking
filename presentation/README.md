@@ -1,5 +1,7 @@
 # Presentation: demo clips, demo video and report figure
 
+The slides and the demo video were made for Final Project Day (Dec 6). In them, "V6" is the wall-direction variant `t4_reversal`, which the final report and the rest of this repository call **V5 + wall-dir**.
+
 This folder holds the scripts that render the explanatory clips, the stills, the demo video and the all-versions bar
 chart. The scripts do not track anything. They read finished point tables from tracker runs, the input frames, and a
 few run logs, and they draw on top of the frames.

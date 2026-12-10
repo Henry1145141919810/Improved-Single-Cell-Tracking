@@ -82,7 +82,7 @@ Full write-up of the ML baseline: [`results/ml_baseline/07_ML_baseline_results.m
 
 <p align="center"><img src="media/fig_versions.png" width="820" alt="track length of every version"></p>
 
-| | Fiji | V1 | V2 | V3 | V4 | V5 | V6 | V7 |
+| | Fiji | V1 | V2 | V3 | V4 | V5 | V5 + wall-dir | V7 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Tracks (≥ 6 points) | 3,218 | 3,027 | 1,705 | 630 | 340 | 346 | 395 | 290 |
 | Mean span (frames) | 31 | 52 | 89 | 339 | 558 | 549 | 476 | **651** |
@@ -104,7 +104,7 @@ V3's filter is not stated there). V4–V7 rescored with one scorer. Source:
 
 **All 72 claims, each version scored where it can be:**
 
-| | V4 | V5 | V6 | V7 |
+| | V4 | V5 | V5 + wall-dir | V7 |
 |---|---:|---:|---:|---:|
 | Same cell kept together | **51/55** | **51/55** | 50/55 | 32/43 |
 | Different cells kept apart | 1/17 | 3/17 | **11/17** | 5/9 |
@@ -120,19 +120,64 @@ V3's filter is not stated there). V4–V7 rescored with one scorer. Source:
 |---|---|---|---:|---:|---:|---:|
 | V5 | V7 | same | 43 | 10 | 1 | 0.012 |
 | V5 | V7 | different | 9 | 1 | 5 | 0.22 |
-| V6 | V7 | same | 43 | 9 | 1 | 0.021 |
-| V6 | V7 | different | 9 | 3 | 4 | 1.0 |
-| V5 | V6 | different | 17 | 0 | 8 | 0.008 |
+| V5 + wall-dir | V7 | same | 43 | 9 | 1 | 0.021 |
+| V5 + wall-dir | V7 | different | 9 | 3 | 4 | 1.0 |
+| V5 | V5 + wall-dir | different | 17 | 0 | 8 | 0.008 |
 
-**Reading.** V6's wall-direction check fixes wrong joins of different cells (3/17 → 11/17) at almost no cost to
+**Reading.** The wall-direction check of V5 + wall-dir fixes wrong joins of different cells (3/17 → 11/17) at almost no cost to
 same-cell claims, but the rule was designed from errors in these labels, so the gain is in-sample (a held-out blind
 review was prepared but not labelled). V7 joins different cells least often on the 9 common "different" claims (not
-significant) and is worse than V5 and V6 at keeping the same cell together (p = 0.012 and 0.021, no correction for
+significant) and is worse than V5 and V5 + wall-dir at keeping the same cell together (p = 0.012 and 0.021, no correction for
 multiple tests).
 
 **One score hides the trade-off.** A trivial rule "join if the gap is at most 8 frames" (8 picked on the same claims)
 scores a higher balanced accuracy (0.673) than V5 (0.552): a single identity score mostly measures how far a tracker
 bridges. That is why "same" and "different" claims are always reported separately here.
+
+## Hardening (V7\*)
+
+After Final Project Day the V7 modules were run from one entry point (`r5_final_strong`, "V7 integrated") and
+hardened step by step. Full video, main tracks with at least 6 points; Case A / B = audited dense-overlap events (10
+continuity events; 21 swap or contamination events). These runs come from the teammate's hardened release, which is
+not yet in this repository.
+
+| Variant | Tracks | Mean span | ≥ 400 frames | ≥ 60% | ≥ 90% | ≥ 90% detected | Jumps | Case A | Case B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| V7 integrated | 279 | **675** | 149 | **53** | **32** | **28** | **117** | 0/10 | 0/21 |
+| + three overlap-split fixes | 291 | 647 | 152 | 52 | 29 | 21 | 124 | **8/10** | **21/21** |
+| + conservative overlap hold | 294 | 642 | 156 | 51 | 28 | 19 | 120 | **8/10** | **21/21** |
+| + multi-round elimination, strict tier | 327 | 573 | **162** | 46 | 25 | 19 | 119 | **8/10** | **21/21** |
+| + multi-round elimination, tight tier (V7\*) | 309 | 611 | 159 | 48 | 30 | 21 | 119 | **8/10** | **21/21** |
+
+V7\* adds 35 dim-cell bridges (644 points). Audits: all 5 sampled interior breaks of V7\* are genuine fades or correctly
+refused swaps; in 250 of 252 windows where a dim cell drifts through a dense overlap (99.2%), no unowned target is
+visible in the frame.
+
+## Robustness: before (V5) and after (V7) the dimensionless formulation
+
+99 full-video runs without retuning. Suites 1–2 compare the layer-1 stitchers on identical pre-stitch fragments
+(Jaccard index of the join set; span drift relative to each system's nominal run); suite 3 compares the ghost rules
+(Jaccard index of the removed-point set). Data and script: [results/robustness_99run](../results/robustness_99run/).
+
+<p align="center"><img src="media/robustness_99run.png" width="900" alt="robustness study"></p>
+
+| Suite | System | Min Jaccard ±20% | Min Jaccard ±30% | Max span / point drift |
+|---|---|---:|---:|---:|
+| 1. Cost gate ±10–30% | V5 (pixel) | 86.2% | 74.7% | −16.9% |
+| | **V7 (dimensionless, multi-round)** | **93.0%** | **87.6%** | **−5.1%** |
+| 1. Spatial / scale parameters | V5 (pixel radii) | 75.7% | 63.4% | −21.7% |
+| | **V7 (L, v0, wall pool)** | **77.6%** | **67.9%** | **+13.1%** |
+| 1. Joint (gate + scales) | V5 (pixel) | 59.3% | 49.4% | +35.8% / −31.9% |
+| | **V7 (dimensionless, multi-round)** | **74.9%** | **65.8%** | **+18.3% / −12.4%** |
+| 2. Rescaling 0.7–1.3× | V5 (fixed pixel constants) | 75.3% | 65.0% | +31.2% / −17.0% |
+| | V7 as implemented (auto L, v0; pixel wall buffers) | 70.1% | 62.4% | +9.1% / −3.0% |
+| | **V7 fully dimensionless** | **92.2%** | **92.2%** | **≤ 1.2%** |
+| 3. Ghost pruning, brightness drift | V5 (fixed grey/area rules) | 70.1% | 57.8% | +61.8% / −38.5% |
+| | **V7 (self-calibrated, dimensionless)** | **100.0%** | **100.0%** | **0.0%** |
+| 3. Ghost pruning, brightness + scale drift | V5 (fixed grey/area rules) | 39.7% | 24.5% | +289.6% / −64.2% |
+| | **V7 (self-calibrated, dimensionless)** | **100.0%** | **100.0%** | **0.0%** |
+
+Nominal runs: V7 stitcher 344 tracks, mean span 546.7, 119 jumps; V5 360 tracks, mean span 520.6, 120 jumps.
 
 ## Where V7's gain comes from
 
